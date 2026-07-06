@@ -1,0 +1,317 @@
+CREATE TABLE `bd_cristian_morales_cayena`.`riwi_city` (
+  `id_city` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(45) NOT NULL,
+  PRIMARY KEY (`id_city`));
+  
+CREATE TABLE `bd_cristian_morales_cayena`.`riwi_client` (
+  `id_client` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(45) NOT NULL,
+  fk_city INT,
+  FOREIGN KEY (fk_city) REFERENCES riwi_city(id_city),
+  PRIMARY KEY (`id_client`));
+  
+CREATE TABLE `bd_cristian_morales_cayena`.`riwi_branch`(
+  `id_branch` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(45) NOT NULL,
+  fk_client INT,
+  FOREIGN KEY (fk_client) REFERENCES riwi_client(id_client),
+  PRIMARY KEY (`id_branch`));
+  
+CREATE TABLE `bd_cristian_morales_cayena`.`riwi_technician`(
+  `id_technician` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(45) NOT NULL,
+  `last_name` VARCHAR(50) NOT NULL,
+  `cellphone` INT(10) NOT NULL,
+  `email` VARCHAR(245) NOT NULL,
+  fk_city INT,
+  FOREIGN KEY (fk_city) REFERENCES riwi_city(id_city),
+  PRIMARY KEY (`id_technician`));
+
+
+/*EQUIPMENTS AND SERIVCES*/
+CREATE TABLE `bd_cristian_morales_cayena`.`riwi_service_type` (
+  `id_service_type` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(45) NOT NULL,
+  PRIMARY KEY (`id_service_type`));
+  
+  CREATE TABLE `bd_cristian_morales_cayena`.`riwi_equipment_category` (
+  `id_equipment_category` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(45) NOT NULL,
+  fk_service_type INT,
+  FOREIGN KEY (fk_service_type) REFERENCES riwi_service_type(id_service_type),
+  PRIMARY KEY (`id_equipment_category`));
+  
+  CREATE TABLE `bd_cristian_morales_cayena`.`riwi_equipment` (
+  `id_equipment` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(45) NOT NULL,
+  fk_equipment_category INT,
+  FOREIGN KEY (fk_equipment_category) REFERENCES riwi_equipment_category(id_equipment_category),
+  PRIMARY KEY (`id_equipment`));
+  
+  
+/*ORDERS AND DETAILS*/  
+  CREATE TABLE `bd_cristian_morales_cayena`.`riwi_order_details` (
+  `id_order_details` INT NOT NULL AUTO_INCREMENT,
+  `hours` INT NOT NULL,
+  `price` FLOAT NOT NULL,
+  `service_date` TIMESTAMP NOT NULL,
+  fk_equipment INT,
+  FOREIGN KEY (fk_equipment) REFERENCES riwi_equipment(id_equipment),
+  PRIMARY KEY (`id_order_details`));
+  
+  
+  CREATE TABLE `bd_cristian_morales_cayena`.`riwi_order` (
+  `id_order` INT NOT NULL AUTO_INCREMENT,
+  fk_order_details INT,
+  FOREIGN KEY (fk_order_details) REFERENCES riwi_order_details(id_order_details),
+  fk_technician INT,
+  FOREIGN KEY (fk_technician) REFERENCES riwi_technician(id_technician),
+  fk_branch INT,
+  FOREIGN KEY (fk_branch) REFERENCES riwi_branch(id_branch),
+  PRIMARY KEY (`id_order`));
+  
+  
+/*
+  Consideración para la carga de información
+  -----------------------------------------
+  El archivo CSV entregado representa el estado operativo actual de la organización.
+  Contiene redundancias e inconsistencias como variantes de nombres, acentos,
+  mayúsculas/minúsculas y categorías no normalizadas. Por ejemplo:
+    - "Bogotá" / "Bogota"
+    - "ACME LTDA" / "Acme Ltd"
+    - "HP Pro Desk" / "HP ProDesk"
+    - "Laptop" / "Laptops"
+    - "Preventive" / "Preventive Maintenance"
+  
+  Estrategia de carga:
+  - Elegimos scripts SQL como mecanismo de carga para controlar el orden de
+    inserción, normalizar datos, y garantizar el cumplimiento de claves
+    primarias y foráneas.
+  - El CSV se usa como fuente primaria de negocio, pero sus valores se limpian
+    y se asignan a dimensiones canónicas antes de insertarlos en el modelo 3FN.
+  - La selección de información es representativa: se usan las filas del CSV
+    pero agrupadas a formas canónicas para validar la estructura y la integridad.
+  - Esta aproximación demuestra la viabilidad de la solución una vez el modelo
+    se ha llevado a Tercera Forma Normal.
+*/
+
+-- Carga normalizada de datos a partir del CSV
+
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_city` (`id_city`, `name`) VALUES
+  (1, 'Bogota'),
+  (2, 'Medellin'),
+  (3, 'Cali'),
+  (4, 'Barranquilla'),
+  (5, 'Cartagena'),
+  (6, 'Pereira'),
+  (7, 'Bucaramanga'),
+  (8, 'Cucuta'),
+  (9, 'Manizales'),
+  (10, 'Santa Marta');
+
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_client` (`id_client`, `name`, `fk_city`) VALUES
+  (1, 'Acme Ltd', 1),
+  (2, 'Innova SAS', 2),
+  (3, 'Nova Tech', 3),
+  (4, 'Bio Health', 4),
+  (5, 'Soft Corp', 5),
+  (6, 'Vision SA', 6),
+  (7, 'Retail One', 7),
+  (8, 'Edu Center', 8),
+  (9, 'Health Plus', 9),
+  (10, 'Mega Foods', 10);
+
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_branch` (`id_branch`, `name`, `fk_client`) VALUES
+  (1, 'North Office', 1),
+  (2, 'Headquarters', 2),
+  (3, 'West Branch', 3),
+  (4, 'Main Office', 4),
+  (5, 'Coastal Office', 5),
+  (6, 'Coffee Branch', 6),
+  (7, 'East Office', 7),
+  (8, 'NE Branch', 8),
+  (9, 'Central Office', 9),
+  (10, 'Caribbean Office', 10);
+
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_service_type` (`id_service_type`, `name`) VALUES
+  (1, 'Preventive Maintenance'),
+  (2, 'Corrective Repair'),
+  (3, 'Installation'),
+  (4, 'Maintenance'),
+  (5, 'Repair');
+
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_equipment_category` (`id_equipment_category`, `name`, `fk_service_type`) VALUES
+  (1, 'Laptop', 1),
+  (2, 'Desktop', 2),
+  (3, 'Network', 3),
+  (4, 'Printer', 2);
+
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_equipment` (`id_equipment`, `name`, `fk_equipment_category`) VALUES
+  (1, 'Dell Latitude 5420', 1),
+  (2, 'HP ProDesk', 2),
+  (3, 'Cisco 2960', 3),
+  (4, 'Cisco Switch 2960', 3),
+  (5, 'Canon Printer', 4),
+  (6, 'Canon Pixma', 4),
+  (7, 'Lenovo ThinkPad', 1);
+
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_technician` (`id_technician`, `name`, `last_name`, `cellphone`, `email`, `fk_city`) VALUES
+  (1, 'Juan', 'Perez', 3001234567, 'juan.perez@techcare.com', 1),
+  (2, 'Maria', 'Gomez', 3002345678, 'maria.gomez@techcare.com', 2),
+  (3, 'Carlos', 'Ruiz', 3003456789, 'carlos.ruiz@techcare.com', 3),
+  (4, 'Laura', 'Diaz', 3004567890, 'laura.diaz@techcare.com', 4),
+  (5, 'Andres', 'Mora', 3005678901, 'andres.mora@techcare.com', 5);
+
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_order_details` (`id_order_details`, `hours`, `price`, `service_date`, `fk_equipment`) VALUES
+  (1, 2, 120.00, '2026-05-01 10:00:00', 1),
+  (2, 3, 180.00, '2026-05-02 11:00:00', 1),
+  (3, 4, 250.00, '2026-05-03 09:00:00', 2),
+  (4, 2, 150.00, '2026-05-04 14:00:00', 2),
+  (5, 5, 500.00, '2026-05-05 08:30:00', 3),
+  (6, 4, 450.00, '2026-05-06 15:00:00', 4),
+  (7, 2, 130.00, '2026-05-07 13:00:00', 5),
+  (8, 3, 200.00, '2026-05-08 12:00:00', 6),
+  (9, 2, 140.00, '2026-05-09 10:30:00', 7),
+  (10, 3, 190.00, '2026-05-10 11:45:00', 7),
+  (11, 6, 550.00, '2026-05-11 09:00:00', 2),
+  (12, 5, 520.00, '2026-05-12 14:30:00', 2),
+  (13, 2, 160.00, '2026-05-13 10:00:00', 1),
+  (14, 3, 210.00, '2026-05-14 16:15:00', 1),
+  (15, 2, 125.00, '2026-05-15 13:20:00', 3),
+  (16, 2, 135.00, '2026-05-16 15:40:00', 4),
+  (17, 4, 400.00, '2026-05-17 10:10:00', 5),
+  (18, 5, 430.00, '2026-05-18 14:50:00', 6),
+  (19, 3, 220.00, '2026-05-19 09:30:00', 7),
+  (20, 4, 260.00, '2026-05-20 11:15:00', 7);
+
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_order` (`id_order`, `fk_order_details`, `fk_technician`, `fk_branch`) VALUES
+  (1, 1, 1, 1),
+  (2, 2, 1, 1),
+  (3, 3, 2, 2),
+  (4, 4, 2, 2),
+  (5, 5, 3, 3),
+  (6, 6, 3, 3),
+  (7, 7, 4, 4),
+  (8, 8, 4, 4),
+  (9, 9, 5, 5),
+  (10, 10, 5, 5),
+  (11, 11, 1, 6),
+  (12, 12, 1, 6),
+  (13, 13, 2, 7),
+  (14, 14, 2, 7),
+  (15, 15, 3, 8),
+  (16, 16, 3, 8),
+  (17, 17, 4, 9),
+  (18, 18, 4, 9),
+  (19, 19, 5, 10),
+  (20, 20, 5, 10);
+
+/*
+  5. Manipulación de datos
+*/
+
+-- Inserción: registrar un nuevo cliente junto con una orden de servicio
+START TRANSACTION;
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_client` (`id_client`, `name`, `fk_city`) VALUES
+  (11, 'TechNova', 4);
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_branch` (`id_branch`, `name`, `fk_client`) VALUES
+  (11, 'Barranquilla Support', 11);
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_order_details` (`id_order_details`, `hours`, `price`, `service_date`, `fk_equipment`) VALUES
+  (21, 3, 220.00, '2026-05-21 14:00:00', 5);
+INSERT INTO `bd_cristian_morales_cayena`.`riwi_order` (`id_order`, `fk_order_details`, `fk_technician`, `fk_branch`) VALUES
+  (21, 21, 2, 11);
+COMMIT;
+
+-- Actualización: actualizar la información de un técnico existente
+UPDATE `bd_cristian_morales_cayena`.`riwi_technician`
+SET cellphone = 3009998888,
+    email = 'juan.perez@techcare.updated'
+WHERE id_technician = 1;
+
+-- Eliminación: eliminar un equipo que no tenga órdenes de servicio asociadas
+DELETE FROM `bd_cristian_morales_cayena`.`riwi_equipment`
+WHERE id_equipment = 7;
+
+/*
+  Consultas SQL de negocio
+*/
+
+-- Consulta 1: Cantidad de órdenes atendidas por técnico
+SELECT
+  t.id_technician,
+  CONCAT(t.name, ' ', t.last_name) AS technician,
+  COUNT(o.id_order) AS orders_attended
+FROM `bd_cristian_morales_cayena`.`riwi_technician` t
+LEFT JOIN `bd_cristian_morales_cayena`.`riwi_order` o
+  ON o.fk_technician = t.id_technician
+GROUP BY t.id_technician, technician
+ORDER BY orders_attended DESC;
+
+-- Consulta 2: Historial de servicios realizados por ciudad
+SELECT
+  c.id_city,
+  c.name AS city,
+  COUNT(o.id_order) AS service_count
+FROM `bd_cristian_morales_cayena`.`riwi_order` o
+JOIN `bd_cristian_morales_cayena`.`riwi_branch` b
+  ON o.fk_branch = b.id_branch
+JOIN `bd_cristian_morales_cayena`.`riwi_client` cl
+  ON b.fk_client = cl.id_client
+JOIN `bd_cristian_morales_cayena`.`riwi_city` c
+  ON cl.fk_city = c.id_city
+GROUP BY c.id_city, c.name
+ORDER BY service_count DESC;
+
+-- Consulta 3: Total de servicios realizados por tipo de servicio
+SELECT
+  st.id_service_type,
+  st.name AS service_type,
+  COUNT(o.id_order) AS total_services
+FROM `bd_cristian_morales_cayena`.`riwi_order` o
+JOIN `bd_cristian_morales_cayena`.`riwi_order_details` od
+  ON o.fk_order_details = od.id_order_details
+JOIN `bd_cristian_morales_cayena`.`riwi_equipment` e
+  ON od.fk_equipment = e.id_equipment
+JOIN `bd_cristian_morales_cayena`.`riwi_equipment_category` ec
+  ON e.fk_equipment_category = ec.id_equipment_category
+JOIN `bd_cristian_morales_cayena`.`riwi_service_type` st
+  ON ec.fk_service_type = st.id_service_type
+GROUP BY st.id_service_type, st.name
+ORDER BY total_services DESC;
+
+-- Consulta 4: Equipos con mayor cantidad de mantenimientos
+SELECT
+  e.id_equipment,
+  e.name AS equipment,
+  COUNT(od.id_order_details) AS maintenance_count
+FROM `bd_cristian_morales_cayena`.`riwi_order_details` od
+JOIN `bd_cristian_morales_cayena`.`riwi_equipment` e
+  ON od.fk_equipment = e.id_equipment
+GROUP BY e.id_equipment, e.name
+ORDER BY maintenance_count DESC;
+
+-- Consulta 5: Clientes con mayor número de órdenes de servicio
+SELECT
+  cl.id_client,
+  cl.name AS client_name,
+  COUNT(o.id_order) AS total_orders
+FROM `bd_cristian_morales_cayena`.`riwi_order` o
+JOIN `bd_cristian_morales_cayena`.`riwi_branch` b
+  ON o.fk_branch = b.id_branch
+JOIN `bd_cristian_morales_cayena`.`riwi_client` cl
+  ON b.fk_client = cl.id_client
+GROUP BY cl.id_client, cl.name
+ORDER BY total_orders DESC;
+
+-- Consulta 6: Cantidad de órdenes gestionadas por sede
+SELECT
+  b.id_branch,
+  b.name AS branch_name,
+  COUNT(o.id_order) AS order_count
+FROM `bd_cristian_morales_cayena`.`riwi_order` o
+JOIN `bd_cristian_morales_cayena`.`riwi_branch` b
+  ON o.fk_branch = b.id_branch
+GROUP BY b.id_branch, b.name
+ORDER BY order_count DESC;
+
+16:00:45	INSERT INTO `bd_cristian_morales_cayena`.`riwi_technician` (`id_technician`, `name`, `last_name`, `cellphone`, `email`, `fk_city`) VALUES   (1, 'Juan', 'Perez', 3001234567, 'juan.perez@techcare.com', 1),   (2, 'Maria', 'Gomez', 3002345678, 'maria.gomez@techcare.com', 2),   (3, 'Carlos', 'Ruiz', 3003456789, 'carlos.ruiz@techcare.com', 3),   (4, 'Laura', 'Diaz', 3004567890, 'laura.diaz@techcare.com', 4),   (5, 'Andres', 'Mora', 3005678901, 'andres.mora@techcare.com', 5)	Error Code: 1264. Out of range value for column 'cellphone' at row 1	0.00076 sec

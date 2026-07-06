@@ -1,0 +1,21 @@
+Client,City,Branch,Technician,Equipment,EquipmentCategory,ServiceType,WorkOrder,ServiceDate,Hours,Cost
+Acme Ltd,Bogotá,North Office,Juan Perez,Dell Latitude 5420,Laptop,Preventive,WO1001,2026-05-01,2,120
+ACME LTDA,Bogota,Office North,J. Perez,Latitude 5420,Laptops,Preventive Maintenance,WO1002,2026-05-02,3,180
+Innova SAS,Medellín,HQ,Maria Gomez,HP ProDesk,Desktop,Corrective,WO1003,2026-05-03,4,250
+Innova S.A.S.,Medellin,Headquarters,M. Gomez,HP Pro Desk,Desktops,Repair,WO1004,2026-05-04,2,150
+NovaTech,Cali,West,Carlos Ruiz,Cisco 2960,Networking,Installation,WO1005,2026-05-05,5,500
+Nova Tech,CALI,West Branch,C. Ruiz,Cisco Switch 2960,Network,Install,WO1006,2026-05-06,4,450
+BioHealth,Barranquilla,Main,Laura Diaz,Canon Printer,Printer,Corrective,WO1007,2026-05-07,2,130
+Bio Health,Barranquila,Main Office,L. Diaz,Canon Pixma,Printers,Repair,WO1008,2026-05-08,3,200
+SoftCorp,Cartagena,Coast,Andres Mora,Lenovo ThinkPad,Laptop,Preventive,WO1009,2026-05-09,2,140
+Soft Corp,Cartagena ,Coastal,A. Mora,ThinkPad,Laptops,Maintenance,WO1010,2026-05-10,3,190
+Vision SA,Pereira,Coffee,Juan Perez,HP ProDesk,Desktop,Installation,WO1011,2026-05-11,6,550
+Vision S.A.,Pereria,Coffee Branch,J Perez,HP Pro Desk,Desktops,Install,WO1012,2026-05-12,5,520
+RetailOne,Bucaramanga,East,Maria Gomez,Dell Latitude 5420,Laptop,Corrective,WO1013,2026-05-13,2,160
+Retail One,B/manga,East Office,M Gomez,Dell 5420,Laptops,Repair,WO1014,2026-05-14,3,210
+EduCenter,Cúcuta,NorthEast,Carlos Ruiz,Cisco 2960,Networking,Preventive,WO1015,2026-05-15,2,125
+Edu Center,Cucuta,NE Branch,C Ruiz,Cisco Switch,Network,Maintenance,WO1016,2026-05-16,2,135
+HealthPlus,Manizales,Central,Laura Diaz,Canon Printer,Printer,Installation,WO1017,2026-05-17,4,400
+Health Plus,Manizalez,Central Office,L Diaz,Canon Pixma,Printers,Install,WO1018,2026-05-18,5,430
+MegaFoods,Santa Marta,Caribbean,Andres Mora,Lenovo ThinkPad,Laptop,Corrective,WO1019,2026-05-19,3,220
+Mega Foods,Sta Marta,Caribe,A Mora,Think Pad,Laptops,Repair,WO1020,2026-05-20,4,260
